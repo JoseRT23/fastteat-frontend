@@ -30,6 +30,22 @@ export interface CreatedUser {
   phone: string
 }
 
+type ProductSortField = "name" | "price" | "rating";
+type SortDirection = "asc" | "desc";
+
+type GetExploreProductsParams = {
+  offset: number;
+  limit: number;
+  category?: string;
+  name?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  rating?: string;
+  available?: string;
+  sortBy?: ProductSortField;
+  sortOrder?: SortDirection;  
+};
+
 function normalizeOrderStatus(status: Order['status']): Order['status'] {
   if (status === 'IN_PROGRESS' || status === 'READY') {
     return 'ACCEPTED'
@@ -67,6 +83,17 @@ export const apiService = {
 
   async getProducts() {
     return apiRequest<ApiEnvelope<Product>>('/products')
+  },
+
+  async getExploreProducts(params?: GetExploreProductsParams) {
+    if (!params) {
+      params = {
+        offset: 0,
+        limit: 10,
+      }
+    }
+    const urlParams = new URLSearchParams(params as any).toString();
+    return apiRequest<ApiEnvelope<Product>>('/products/explore?' + urlParams)
   },
 
   async createProduct(payload: Partial<Product> & { business_id?: string }) {
