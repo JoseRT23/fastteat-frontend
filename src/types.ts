@@ -70,8 +70,8 @@ export interface Category {
   category_id: string
   name: string
   slug: string
+  icon: string
   description?: string
-  icon?: string | null
   image?: string | null
 }
 
