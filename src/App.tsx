@@ -162,8 +162,6 @@ function App() {
                         path="orders"
                         element={
                           <OrdersPage
-                            orders={orders}
-                            onUpdateOrderStatus={handleUpdateOrderStatus}
                           />
                         }
                       />
