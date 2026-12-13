@@ -55,8 +55,8 @@ export function CustomerOrdersPage() {
       <PageHeader title="Mis pedidos" />
 
       <div className={orders.length > 0 ? "grid items-start gap-4" : "grid items-start gap-4 grid-cols-1"}>
-        <div className={`rounded-3xl ${orders.length === 0 ? "bg-white" : ""} p-5 shadow-sm shadow-slate-200/60`}>
-          {orders.length === 0 && (
+        <div className={`rounded-3xl ${orders.length === 0 ? "bg-white" : ""} shadow-sm shadow-slate-200/60`}>
+          {orders.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-4 py-12 text-center">
               <p className="text-lg text-slate-500 font-bold">
                 Aún no has realizado ningún pedido.
@@ -72,62 +72,65 @@ export function CustomerOrdersPage() {
                 <MotionIcon name="Search" animation="rubber" />
               </Button>
             </div>
-          )}
-          {orders.map((order) => (
-            <article
-              key={order.order_id}
-              className="rounded-3xl bg-white p-5 mb-4 shadow-sm shadow-slate-200/60"
-            >
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <strong className="block text-slate-900">Detalle orden</strong>
-                    <p className="text-xs text-slate-500">{order.order_id}</p>
-                  </div>
-
-                  <small className="text-xs text-slate-500">
-                    {new Date(order.created_at).toLocaleString("es-CO")}
-                  </small>
-                </div>
-
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColorMap[order.status]
-                    }`}
+          ) : (
+            <>
+              {orders.map((order) => (
+                <article
+                  key={order.order_id}
+                  className="rounded-3xl bg-white p-5 my-4 shadow-sm shadow-slate-200/60"
                 >
-                  {statusLabelMap[order.status]}
-                </span>
-              </div>
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <strong className="block text-slate-900">Detalle orden</strong>
+                        <p className="text-xs text-slate-500">{order.order_id}</p>
+                      </div>
 
-              <div className="space-y-3">
-                {order.items.map((item) => (
-                  <div
-                    key={item.order_item_id}
-                    className="flex items-center justify-between gap-4"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-medium text-slate-800">
-                        {item.product_name}
-                      </p>
-
-                      <p className="text-xs text-slate-500">
-                        {item.quantity} {item.quantity === 1 ? "unidad" : "unidades"} × {formatPrice(item.unit_price)}
-                      </p>
+                      <small className="text-xs text-slate-500">
+                        {new Date(order.created_at).toLocaleString("es-CO")}
+                      </small>
                     </div>
 
-                    <span className="shrink-0 font-semibold text-slate-900">
-                      {formatPrice(item.subtotal)}
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColorMap[order.status]
+                        }`}
+                    >
+                      {statusLabelMap[order.status]}
                     </span>
                   </div>
-                ))}
-              </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold text-slate-900">
-                <span>Total</span>
+                  <div className="space-y-3">
+                    {order.items.map((item) => (
+                      <div
+                        key={item.order_item_id}
+                        className="flex items-center justify-between gap-4"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium text-slate-800">
+                            {item.product_name}
+                          </p>
 
-                <span>{formatPrice(order.total)}</span>
-              </div>
-            </article>
-          ))}
+                          <p className="text-xs text-slate-500">
+                            {item.quantity} {item.quantity === 1 ? "unidad" : "unidades"} × {formatPrice(item.unit_price)}
+                          </p>
+                        </div>
+
+                        <span className="shrink-0 font-semibold text-slate-900">
+                          {formatPrice(item.subtotal)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold text-slate-900">
+                    <span>Total</span>
+
+                    <span>{formatPrice(order.total)}</span>
+                  </div>
+                </article>
+              ))}
+            </>
+          )}
         </div>
       </div>
     </section>
