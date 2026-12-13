@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { MotionIcon } from "motion-icons-react";
 import type { Category } from "../../types";
 
@@ -13,6 +14,8 @@ const CategoryList = ({
   selectedCategory,
   handleCategoryChange,
 }: CategoryListProps) => {
+  const [failedIcons, setFailedIcons] = useState<Set<string>>(new Set());
+
   return (
     <>
       <div>
@@ -28,16 +31,32 @@ const CategoryList = ({
           className="flex min-w-[76px] shrink-0 flex-col items-center gap-2"
         >
           <span
-            className={`flex h-16 w-16 items-center justify-center rounded-full transition cursor-pointer ${
+            className={`flex h-18 w-18 items-center justify-center rounded-full transition cursor-pointer ${
               selectedCategory === "all"
                 ? "bg-slate-900 text-white ring-4 ring-slate-200"
                 : "bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200"
             }`}
           >
-            <MotionIcon name="LucideUtensils" />
+            {!failedIcons.has("all") ? (
+              <img
+                  src={`https://res.cloudinary.com/dsoczy2ed/image/upload/all.webp`}
+                  alt=""
+                  className="h-16 w-16 object-contain"
+                  loading="lazy"
+                  onError={() =>
+                    setFailedIcons((current) => {
+                      const next = new Set(current);
+                      next.add("all");
+                      return next;
+                    })
+                  }
+                />
+            ) : (
+              <MotionIcon name="LucideSearchX" />
+            )}
           </span>
 
-          <span className="text-xs font-semibold text-slate-700">Todos</span>
+          <span className="text-sm md:text-xs font-semibold text-slate-700">Todos</span>
         </button>
 
         {categories.map((category) => (
@@ -49,16 +68,32 @@ const CategoryList = ({
             className="flex min-w-[76px] shrink-0 flex-col items-center gap-2"
           >
             <span
-              className={`flex h-16 w-16 items-center justify-center rounded-full transition cursor-pointer ${
+              className={`flex h-18 w-18 items-center justify-center rounded-full transition cursor-pointer ${
                 selectedCategory === category.name
-                  ? "bg-slate-900 text-white ring-4 ring-slate-200"
+                  ? "bg-slate-900 text-white ring-2 ring-slate-200"
                   : "bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200"
               }`}
             >
-              <MotionIcon name={category.icon || 'LucideSearchX'} />
+              {category.icon && !failedIcons.has(category.category_id) ? (
+                <img
+                  src={`https://res.cloudinary.com/dsoczy2ed/image/upload/${category.icon.trim()}.webp`}
+                  alt=""
+                  className="h-16 w-16 object-contain"
+                  loading="lazy"
+                  onError={() =>
+                    setFailedIcons((current) => {
+                      const next = new Set(current);
+                      next.add(category.category_id);
+                      return next;
+                    })
+                  }
+                />
+              ) : (
+                <MotionIcon name="LucideSearchX" />
+              )}
             </span>
 
-            <span className="max-w-24 text-center text-xs font-semibold text-slate-700">
+            <span className="max-w-24 text-center text-sm md:text-xs font-semibold text-slate-700">
               {category.name}
             </span>
           </button>
