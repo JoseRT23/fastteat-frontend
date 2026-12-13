@@ -110,9 +110,25 @@ export const apiService = {
     })
   },
 
-  async getOrders() {
-    return apiRequest<ApiEnvelope<Order>>('/orders')
-  },
+  async getOrders(params?: {
+  page?: number;
+  pageSize?: number;
+  status?: Order["status"];
+  sort?: "asc" | "desc";
+}) {
+  const query = new URLSearchParams();
+
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.pageSize) query.set("pageSize", String(params.pageSize));
+  if (params?.status) query.set("status", params.status);
+  if (params?.sort) query.set("sort", params.sort);
+
+  const queryString = query.toString();
+
+  return apiRequest<ApiEnvelope<Order>>(
+    `/orders${queryString ? `?${queryString}` : ""}`
+  );
+},
 
   async getMyOrders() {
     return apiRequest<Order[]>('/orders/user')

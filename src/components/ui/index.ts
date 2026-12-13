@@ -7,3 +7,4 @@ export { PageHeader } from './PageHeader'
 export { StatCard } from './StatCard'
 export { BusinessCard } from './BusinessCard'
 export { ProductCard } from './ProductCard'
+export { Pagination } from "./Pagination";

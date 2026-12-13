@@ -19,7 +19,7 @@ const navItems = [
 export function Layout({ children, currentUser, onLogout }: LayoutProps) {
   return (
     <div className="min-h-screen bg-neutral-100 lg:grid lg:grid-cols-[260px_1fr]">
-      <aside className="flex flex-col justify-between gap-8 bg-secondary-950 p-6 text-white lg:min-h-screen">
+      <aside className="flex h-screen flex-col justify-between gap-8 overflow-y-auto bg-secondary-950 p-6 text-white lg:sticky lg:top-0">
         <div>
           <div className="mb-2 text-2xl font-black">FasTTeat</div>
           <p className="text-sm text-neutral-300">Panel del negocio</p>
