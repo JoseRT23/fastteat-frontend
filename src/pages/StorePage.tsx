@@ -1,15 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MotionIcon } from "motion-icons-react";
 import { PageHeader } from "../components/ui/PageHeader";
-import { mockBusinesses } from "../data/mockData";
 import CategoryList from "../components/ui/CategoryList";
-
-const categories = [
-  { category_id: "cat-1", name: "Hamburguesas", icon: "LucideSandwich" },
-  { category_id: "cat-2", name: "Pizzas", icon: "LucidePizza" },
-  { category_id: "cat-3", name: "Bebidas", icon: "LucideCupSoda" },
-];
+import type { Business, Category } from "../types";
+import { apiService } from "../services/apiService";
 
 interface StorePageProps {
   onSelectBusiness: (businessId: string) => void;
@@ -19,48 +14,53 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
   const navigate = useNavigate();
 
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [minRating, setMinRating] = useState("0");
   const [sortBy, setSortBy] = useState("default");
 
-  const filteredBusinesses = useMemo(() => {
-    const normalizedSearch = search.trim().toLocaleLowerCase("es");
-    const ratingThreshold = Number(minRating);
+  useEffect(() => {
+    loadCategories();
+  }, []);
 
-    const results = mockBusinesses.filter((business) => {
-      const name = business.name.toLocaleLowerCase("es");
-      const address = (business.address ?? "").toLocaleLowerCase("es");
+  useEffect(() => {
+    let sortByApi: "name" | "rating" | undefined;
+    let sortOrder: "asc" | "desc" | undefined;
 
-      const matchesSearch =
-        normalizedSearch === "" ||
-        name.includes(normalizedSearch) ||
-        address.includes(normalizedSearch);
+    if (sortBy === "rating-desc") {
+      sortByApi = "rating";
+      sortOrder = "desc";
+    } else if (sortBy === "name-asc") {
+      sortByApi = "name";
+      sortOrder = "asc";
+    } else if (sortBy === "name-desc") {
+      sortByApi = "name";
+      sortOrder = "desc";
+    }
 
-      const matchesCategory =
-        selectedCategory === "" ||
-        (business.category_ids ?? []).includes(selectedCategory);
-
-      const matchesRating = (business.rating ?? 0) >= ratingThreshold;
-
-      return matchesSearch && matchesCategory && matchesRating;
-    });
-
-    return [...results].sort((a, b) => {
-      switch (sortBy) {
-        case "rating-desc":
-          return (b.rating ?? 0) - (a.rating ?? 0);
-
-        case "name-asc":
-          return a.name.localeCompare(b.name, "es");
-
-        case "name-desc":
-          return b.name.localeCompare(a.name, "es");
-
-        default:
-          return 0;
-      }
-    });
+    apiService.getExploreBusinesses({
+      offset: 0,
+      limit: 100,
+      ...(search.trim() && { name: search.trim() }),
+      ...(selectedCategory !== "all" && { category: selectedCategory }),
+      ...(Number(minRating) > 0 && { rating: minRating }),
+      ...(sortByApi && { sortBy: sortByApi }),
+      ...(sortOrder && { sortOrder }),
+    })
+      .then((data) => setBusinesses(data.data))
+      .catch((error) => {
+        console.error("Error al cargar negocios:", error);
+      });
   }, [search, selectedCategory, minRating, sortBy]);
+
+  const loadCategories = () => {
+    apiService.getCategories()
+    .then((data) => setCategories(data))
+    .catch((error) => {
+      console.error("Error al cargar categorías:", error);
+    });
+  }
 
   const handleOpenProducts = (businessId: string) => {
     onSelectBusiness(businessId);
@@ -73,7 +73,7 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
 
   const clearFilters = () => {
     setSearch("");
-    setSelectedCategory("");
+    setSelectedCategory("all");
     setMinRating("0");
     setSortBy("default");
   };
@@ -103,10 +103,6 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
 
       {/* Categorías */}
       <section className="min-w-0">
-        <h2 className="mb-4 text-lg font-bold text-slate-900">
-          ¿Qué se te antoja hoy?
-        </h2>
-
         <CategoryList
           categories={categories}
           selectedCategory={selectedCategory}
@@ -163,15 +159,17 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
             <div className="min-w-0">
               <h2 className="text-xl font-bold text-slate-900">
                 {selectedCategory
-                  ? categories.find(
-                      (category) => category.category_id === selectedCategory,
+                  ? selectedCategory !== "all"
+                    ? categories.find(
+                      (category) => category.name === selectedCategory,
                     )?.name
+                    : "Todos los negocios"
                   : "Todos los negocios"}
               </h2>
 
               <p className="mt-1 text-sm text-slate-500">
-                {filteredBusinesses.length}{" "}
-                {filteredBusinesses.length === 1
+                {businesses.length}{" "}
+                {businesses.length === 1
                   ? "negocio encontrado"
                   : "negocios encontrados"}
               </p>
@@ -194,9 +192,9 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
             </label>
           </div>
 
-          {filteredBusinesses.length > 0 ? (
+          {businesses.length > 0 ? (
             <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredBusinesses.map((business) => (
+              {businesses.map((business) => (
                 <article
                   key={business.business_id}
                   className="group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm shadow-slate-200/60 transition duration-200 hover:-translate-y-1 hover:shadow-md"

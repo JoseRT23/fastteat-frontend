@@ -46,6 +46,16 @@ type GetExploreProductsParams = {
   sortOrder?: SortDirection;  
 };
 
+type GetExploreBusinessesParams = {
+  offset: number;
+  limit: number;
+  category?: string;
+  name?: string;
+  rating?: string;
+  sortBy?: "name" | "rating";
+  sortOrder?: SortDirection;
+};
+
 function normalizeOrderStatus(status: Order['status']): Order['status'] {
   if (status === 'IN_PROGRESS' || status === 'READY') {
     return 'ACCEPTED'
@@ -152,6 +162,12 @@ export const apiService = {
 
   async getBusinesses() {
     return apiRequest<ApiEnvelope<Business>>('/business')
+  },
+
+  async getExploreBusinesses(params?: GetExploreBusinessesParams) {
+    const query = params ?? { offset: 0, limit: 10 }
+    const urlParams = new URLSearchParams(query as any).toString()
+    return apiRequest<ApiEnvelope<Business>>('/business/explore?' + urlParams)
   },
   
   async checkBusinessRegistrationEmail(email: string) {
