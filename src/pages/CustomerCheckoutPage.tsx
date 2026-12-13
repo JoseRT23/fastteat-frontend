@@ -53,7 +53,7 @@ export function CustomerCheckoutPage({
         <div className="rounded-3xl bg-white p-5 shadow-sm shadow-slate-200/60">
           {cart.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-4 py-12 text-center">
-              <p className="text-sm text-slate-500">
+              <p className="text-lg text-slate-500 font-bold">
                 Tu carrito está vacío.
               </p>
               <p className="text-sm text-slate-500">

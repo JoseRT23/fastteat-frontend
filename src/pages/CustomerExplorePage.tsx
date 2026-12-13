@@ -122,10 +122,6 @@ export default function CustomerExplorePage({
     <ProductCard
       key={product.product_id}
       product={product}
-      onClick={
-        onSelectProduct ? () => onSelectProduct(product.product_id!) : undefined
-      }
-      actionLabel="Ver producto"
     />
   );
 
