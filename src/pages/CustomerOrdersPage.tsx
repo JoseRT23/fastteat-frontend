@@ -87,7 +87,7 @@ export function CustomerOrdersPage() {
                       </div>
 
                       <small className="text-xs text-slate-500">
-                        {new Date(order.created_at).toLocaleString("es-CO")}
+                        Fecha: {new Date(order.created_at).toLocaleString("es-CO")}
                       </small>
                     </div>
 
