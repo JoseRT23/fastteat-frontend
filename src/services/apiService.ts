@@ -34,7 +34,7 @@ type ProductSortField = "name" | "price" | "rating";
 type SortDirection = "asc" | "desc";
 
 type GetExploreProductsParams = {
-  offset: number;
+  page: number;
   pageSize: number;
   category?: string;
   name?: string;
@@ -47,8 +47,8 @@ type GetExploreProductsParams = {
 };
 
 type GetExploreBusinessesParams = {
-  offset: number;
-  limit: number;
+  page: number;
+  pageSize: number;
   category?: string;
   name?: string;
   rating?: string;
@@ -98,7 +98,7 @@ export const apiService = {
   async getExploreProducts(params?: GetExploreProductsParams) {
     if (!params) {
       params = {
-        offset: 0,
+        page: 1,
         pageSize: 20,
       }
     }
