@@ -12,7 +12,7 @@ export interface ApiEnvelope<T> {
   data: T[]
   total: number
   page: number
-  limit: number
+  pageSize: number
   totalPages: number
 }
 
@@ -35,7 +35,7 @@ type SortDirection = "asc" | "desc";
 
 type GetExploreProductsParams = {
   offset: number;
-  limit: number;
+  pageSize: number;
   category?: string;
   name?: string;
   minPrice?: string;
@@ -99,7 +99,7 @@ export const apiService = {
     if (!params) {
       params = {
         offset: 0,
-        limit: 10,
+        pageSize: 20,
       }
     }
     const urlParams = new URLSearchParams(params as any).toString();
@@ -185,7 +185,7 @@ export const apiService = {
   },
 
   async getExploreBusinesses(params?: GetExploreBusinessesParams) {
-    const query = params ?? { offset: 0, limit: 10 }
+    const query = params ?? { offset: 0, pageSize: 20 }
     const urlParams = new URLSearchParams(query as any).toString()
     return apiRequest<ApiEnvelope<Business>>('/business/explore?' + urlParams)
   },

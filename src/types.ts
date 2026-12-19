@@ -81,3 +81,10 @@ export interface SubCategory {
   slug: string
   description?: string
 }
+
+export interface IPagination {
+   currentPage: number; 
+   totalPages: number; 
+   totalItems: number; 
+   pageSize: number 
+}
