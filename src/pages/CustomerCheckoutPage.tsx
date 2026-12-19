@@ -10,6 +10,7 @@ interface CartItem extends Product {
 interface CustomerCheckoutPageProps {
   cart: CartItem[];
   onRemoveFromCart: (productId: string) => void;
+  onUpdateQuantity: (productId: string, quantity: number) => void;
   onPlaceOrder: () => void;
 }
 
@@ -34,10 +35,11 @@ const formatPrice = (price: number) => {
 export function CustomerCheckoutPage({
   cart,
   onRemoveFromCart,
+  onUpdateQuantity,
   onPlaceOrder,
 }: CustomerCheckoutPageProps) {
   const getProductPrice = (product: Product) => {
-    return productPrices[product.product_id] ?? product.current_price;
+    return productPrices[product.product_id!] ?? product.current_price;
   };
 
   const total = cart.reduce(
@@ -46,7 +48,7 @@ export function CustomerCheckoutPage({
   );
 
   return (
-    <section className="space-y-6">
+    <section className="w-full min-w-0 space-y-6 pt-8">
       <PageHeader title="Resumen de tu pedido" />
 
       <div className={ cart.length > 0 ? "grid items-start gap-4 lg:grid-cols-[1fr_350px]" : "grid items-start gap-4 grid-cols-1" }>
@@ -75,7 +77,7 @@ export function CustomerCheckoutPage({
 
                 return (
                   <div
-                    key={product.product_id}
+                    key={product.product_id!}
                     className="flex items-center justify-between gap-4 rounded-2xl bg-slate-100 p-4"
                   >
                     <div className="min-w-0">
@@ -83,10 +85,50 @@ export function CustomerCheckoutPage({
                         {product.name}
                       </strong>
 
-                      <p className="mt-1 text-xs text-slate-500">
-                        {product.quantity} u. × {formatPrice(price)}
+                      <p className="line-clamp-1 mt-1 text-xs text-slate-500">
+                        {product.description}
                       </p>
+
+                      <p className="mt-1 text-xs text-slate-500">
+                        {product.quantity} {product.quantity > 1 ? 'unidades' : 'unidad'} × {formatPrice(price)}
+                      </p>
+                      
+                      <div className="flex shrink-0 items-center gap-4 mt-2">
+                        <button
+                          type="button"
+                          disabled={product.quantity === 1}
+                          onClick={() =>
+                            onUpdateQuantity(
+                              product.product_id!,
+                              product.quantity - 1,
+                            )
+                          }
+                          aria-label={`Quitar una unidad de ${product.name}`}
+                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                        >
+                          -
+                        </button>
+
+                        <span className="w-6 text-center text-sm font-semibold text-slate-800">
+                          {product.quantity}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateQuantity(
+                              product.product_id!,
+                              product.quantity + 1,
+                            )
+                          }
+                          aria-label={`Agregar una unidad de ${product.name}`}
+                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
+                    
 
                     <div className="flex shrink-0 items-center gap-4">
                       <strong className="text-sm font-bold text-slate-900">
@@ -96,7 +138,7 @@ export function CustomerCheckoutPage({
                       <button
                         type="button"
                         onClick={() =>
-                          onRemoveFromCart(product.product_id)
+                          onRemoveFromCart(product.product_id!)
                         }
                         className="cursor-pointer rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-100"
                       >
