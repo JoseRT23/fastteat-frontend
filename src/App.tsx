@@ -215,11 +215,7 @@ function App() {
               <Route
                 path="explore"
                 element={
-                  <CustomerExplorePage
-                    onSelectProduct={(productId) => {
-                      console.log("Producto seleccionado:", productId);
-                    }}
-                  />
+                  <CustomerExplorePage />
                 }
               />
 
@@ -259,7 +255,10 @@ function App() {
               {/* Mis pedidos */}
               <Route
                 path="my-orders"
-                element={<CustomerOrdersPage orders={orders} />}
+                element={isAuthenticated ? 
+                  <CustomerOrdersPage  /> : 
+                  <Navigate to="/explore" replace />
+                }
               />
 
               {/* Ruta por defecto del cliente */}
