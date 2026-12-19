@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MotionIcon } from "motion-icons-react";
-import { PageHeader, ProductCard } from "../components/ui";
-import type { Category, Product } from "../types";
+import { PageHeader, Pagination, ProductCard } from "../components/ui";
+import type { Category, IPagination, Product } from "../types";
 import CategoryList from "../components/ui/CategoryList";
 import { apiService } from "../services/apiService";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
@@ -12,22 +12,21 @@ const initialFilters = {
   minPrice: "",
   maxPrice: "",
   minRating: "0",
-  sortBy: "default",
+  sortBy: "",
 };
 
-interface CustomerExplorePageProps {
-  onSelectProduct?: (productId: string) => void;
-}
-
-export default function CustomerExplorePage({
-  onSelectProduct,
-}: CustomerExplorePageProps) {
+export default function CustomerExplorePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [filters, setFilters] = useState(initialFilters);
   const debouncedSearch = useDebouncedValue(filters.search);
   const debouncedMinPrice = useDebouncedValue(filters.minPrice);
   const debouncedMaxPrice = useDebouncedValue(filters.maxPrice);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
 
   useEffect(() => {
     loadCategories();
@@ -62,8 +61,8 @@ export default function CustomerExplorePage({
     }
 
     const params = {
-      offset: 0,
-      limit: 10,
+      page: 1,
+      pageSize: 20,
       ...(filters.category !== "all" && { category: filters.category }),
       ...(debouncedSearch.trim() && { name: debouncedSearch.trim() }),
       ...(debouncedMinPrice && { minPrice: debouncedMinPrice }),
@@ -93,10 +92,62 @@ export default function CustomerExplorePage({
 
   const loadProducts = (params?: any) => {
     apiService.getExploreProducts(params)
-    .then((data) => setProducts(data.data))
+    .then((response) => {
+      const { data, ...rest } = response;
+      setProducts(data);
+      setPagination({
+        currentPage: rest.page,
+        totalPages: rest.totalPages,
+        totalItems: rest.total,
+        pageSize: rest.pageSize,
+      });
+    })
     .catch((error) => {
       console.error("Error al cargar productos:", error);
     });
+  }
+
+  const setPagination = (input: IPagination) => {
+    setCurrentPage(input.currentPage);
+    setTotalPages(input.totalPages);
+    setTotalItems(input.totalItems);
+    setPageSize(input.pageSize);
+  };
+
+  const generateParams = () => {
+    return {
+      ...(filters.category !== "all" && { category: filters.category }),
+      ...(debouncedSearch.trim() && { name: debouncedSearch.trim() }),
+      ...(debouncedMinPrice && { minPrice: debouncedMinPrice }),
+      ...(debouncedMaxPrice && { maxPrice: debouncedMaxPrice }),
+      ...(filters.minRating !== "0" && { rating: filters.minRating }),
+      ...(filters.sortBy && { sortBy: filters.sortBy }),
+      ...(filters.sortBy && { sortOrder: filters.sortBy.includes("desc") ? "desc" : "asc" }),
+    };
+  };
+
+  const onPageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    const params = {
+      page: (newPage - 1) * pageSize,
+      pageSize: pageSize,
+      ...generateParams(),
+    };
+
+    loadProducts(params);
+  }
+
+  const onPageSizeChange = (newPageSize: number) => {
+    setPageSize(newPageSize);
+    setCurrentPage(1); // Reset to first page when page size changes  
+
+    const params = {
+      page: 1,
+      pageSize: newPageSize,
+      ...generateParams(),
+    };
+
+    loadProducts(params);
   }
 
   // Validación del rango de precios.
@@ -288,7 +339,7 @@ export default function CustomerExplorePage({
                 aria-label="Ordenar productos"
                 className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-medium text-slate-800 sm:flex-none"
               >
-                <option value="default">Sin filtro</option>
+                <option value="">Sin filtro</option>
                 <option value="rating-desc">Mejor calificación</option>
                 <option value="price-asc">Menor precio</option>
                 <option value="price-desc">Mayor precio</option>
@@ -329,6 +380,14 @@ export default function CustomerExplorePage({
           )}
         </div>
       </div>
+      <Pagination 
+        currentPage={currentPage} 
+        totalPages={totalPages} 
+        totalItems={totalItems} 
+        pageSize={pageSize}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+      ></Pagination>
     </section>
   );
 }
