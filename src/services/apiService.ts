@@ -185,7 +185,7 @@ export const apiService = {
   },
 
   async getExploreBusinesses(params?: GetExploreBusinessesParams) {
-    const query = params ?? { offset: 0, pageSize: 20 }
+    const query = params ?? { page: 1, pageSize: 20 }
     const urlParams = new URLSearchParams(query as any).toString()
     return apiRequest<ApiEnvelope<Business>>('/business/explore?' + urlParams)
   },

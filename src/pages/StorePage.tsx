@@ -5,18 +5,22 @@ import { PageHeader } from "../components/ui/PageHeader";
 import CategoryList from "../components/ui/CategoryList";
 import type { Business, Category } from "../types";
 import { apiService } from "../services/apiService";
+import { useDebouncedValue } from "../hooks/useDebouncedValue";
 
-interface StorePageProps {
-  onSelectBusiness: (businessId: string) => void;
-}
+const initialFilters = {
+  search: "",
+  minRating: "0",
+  sortBy: "",
+};
 
-export default function StorePage({ onSelectBusiness }: StorePageProps) {
+export default function StorePage() {
   const navigate = useNavigate();
 
-  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState(initialFilters);
+  const debouncedSearch = useDebouncedValue(filters.search);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [businesses, setBusinesses] = useState<Business[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [businesses, setBusinesses] = useState<Business[]>([]);
   const [minRating, setMinRating] = useState("0");
   const [sortBy, setSortBy] = useState("default");
 
@@ -40,9 +44,9 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
     }
 
     apiService.getExploreBusinesses({
-      offset: 0,
-      limit: 100,
-      ...(search.trim() && { name: search.trim() }),
+      page: 1,
+      pageSize: 20,
+      ...(debouncedSearch.trim() && { name: debouncedSearch.trim() }),
       ...(selectedCategory !== "all" && { category: selectedCategory }),
       ...(Number(minRating) > 0 && { rating: minRating }),
       ...(sortByApi && { sortBy: sortByApi }),
@@ -52,7 +56,7 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
       .catch((error) => {
         console.error("Error al cargar negocios:", error);
       });
-  }, [search, selectedCategory, minRating, sortBy]);
+  }, [debouncedSearch, selectedCategory, minRating, sortBy]);
 
   const loadCategories = () => {
     apiService.getCategories()
@@ -63,7 +67,6 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
   }
 
   const handleOpenProducts = (businessId: string) => {
-    onSelectBusiness(businessId);
     navigate("/products");
   };
 
@@ -72,10 +75,11 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
   };
 
   const clearFilters = () => {
-    setSearch("");
-    setSelectedCategory("all");
-    setMinRating("0");
-    setSortBy("default");
+    setFilters(initialFilters);
+  };
+
+  const updateFilter = (changes: Partial<typeof initialFilters>) => {
+    setFilters((current) => ({ ...current, ...changes }));
   };
 
   return (
@@ -87,8 +91,8 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
           <div className="relative w-full min-w-0 md:w-80">
             <input
               type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              value={filters.search}
+              onChange={(event) => updateFilter({search: event.target.value})}
               placeholder="Busca un negocio..."
               aria-label="Buscar negocios"
               className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
@@ -122,7 +126,7 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
             <button
               type="button"
               onClick={clearFilters}
-              className="shrink-0 text-xs font-semibold text-slate-500 transition hover:text-slate-900"
+              className="shrink-0 text-xs font-semibold text-slate-500 transition hover:text-slate-900 cursor-pointer"
             >
               Limpiar
             </button>
@@ -184,7 +188,7 @@ export default function StorePage({ onSelectBusiness }: StorePageProps) {
                 aria-label="Ordenar negocios"
                 className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-medium text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 sm:flex-none"
               >
-                <option value="default">Recomendados</option>
+                <option value="">Sin filtro</option>
                 <option value="rating-desc">Mejor calificación</option>
                 <option value="name-asc">Nombre: A-Z</option>
                 <option value="name-desc">Nombre: Z-A</option>
