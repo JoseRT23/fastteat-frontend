@@ -3,11 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { MotionIcon } from "motion-icons-react";
 import { PageHeader } from "../components/ui/PageHeader";
 import CategoryList from "../components/ui/CategoryList";
-import type { Business, Category } from "../types";
+import type { Business, Category, IPagination } from "../types";
 import { apiService } from "../services/apiService";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
+import { Pagination } from "../components/ui";
 
 const initialFilters = {
+  category: "all",
   search: "",
   minRating: "0",
   sortBy: "",
@@ -17,46 +19,51 @@ export default function StorePage() {
   const navigate = useNavigate();
 
   const [filters, setFilters] = useState(initialFilters);
-  const debouncedSearch = useDebouncedValue(filters.search);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState("all");
   const [businesses, setBusinesses] = useState<Business[]>([]);
-  const [minRating, setMinRating] = useState("0");
-  const [sortBy, setSortBy] = useState("default");
+  const debouncedSearch = useDebouncedValue(filters.search);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
 
   useEffect(() => {
     loadCategories();
   }, []);
 
   useEffect(() => {
-    let sortByApi: "name" | "rating" | undefined;
+    let sortBy: "name" | "rating" | undefined;
     let sortOrder: "asc" | "desc" | undefined;
 
-    if (sortBy === "rating-desc") {
-      sortByApi = "rating";
+    if (filters.sortBy === "rating-desc") {
+      sortBy = "rating";
       sortOrder = "desc";
-    } else if (sortBy === "name-asc") {
-      sortByApi = "name";
+    } else if (filters.sortBy === "name-asc") {
+      sortBy = "name";
       sortOrder = "asc";
-    } else if (sortBy === "name-desc") {
-      sortByApi = "name";
+    } else if (filters.sortBy === "name-desc") {
+      sortBy = "name";
       sortOrder = "desc";
     }
 
-    apiService.getExploreBusinesses({
+    const params = {
       page: 1,
       pageSize: 20,
+      ...(filters.category !== "all" && { category: filters.category }),
       ...(debouncedSearch.trim() && { name: debouncedSearch.trim() }),
-      ...(selectedCategory !== "all" && { category: selectedCategory }),
-      ...(Number(minRating) > 0 && { rating: minRating }),
-      ...(sortByApi && { sortBy: sortByApi }),
+      ...(filters.minRating !== "0" && { rating: filters.minRating }),
+      ...(filters.sortBy && { sortBy }),
       ...(sortOrder && { sortOrder }),
-    })
-      .then((data) => setBusinesses(data.data))
-      .catch((error) => {
-        console.error("Error al cargar negocios:", error);
-      });
-  }, [debouncedSearch, selectedCategory, minRating, sortBy]);
+    };    
+
+    loadBusiness(params);
+  }, [
+    debouncedSearch, 
+    filters.category, 
+    filters.minRating, 
+    filters.sortBy
+  ]);
 
   const loadCategories = () => {
     apiService.getCategories()
@@ -66,12 +73,70 @@ export default function StorePage() {
     });
   }
 
+  const loadBusiness = (params?: any) => {
+    apiService.getExploreBusinesses(params)
+      .then(response => {
+      const { data, ...rest } = response;
+      setBusinesses(data);
+      setPagination({
+        currentPage: rest.page,
+        totalPages: rest.totalPages,
+        totalItems: rest.total,
+        pageSize: rest.pageSize,
+      });
+      })
+      .catch((error) => {
+        console.error("Error al cargar negocios:", error);
+      });
+  }
+
+  const onPageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    const params = {
+      page: (newPage - 1) * pageSize,
+      pageSize: pageSize,
+      ...generateParams(),
+    };
+
+    loadBusiness(params);
+  }
+
+  const onPageSizeChange = (newPageSize: number) => {
+    setPageSize(newPageSize);
+    setCurrentPage(1); // Reset to first page when page size changes  
+
+    const params = {
+      page: 1,
+      pageSize: newPageSize,
+      ...generateParams(),
+    };
+
+    loadBusiness(params);
+  }  
+
+  const generateParams = () => {
+    return {
+      ...(filters.category !== "all" && { category: filters.category }),
+      ...(debouncedSearch.trim() && { name: debouncedSearch.trim() }),
+      ...(filters.minRating !== "0" && { rating: filters.minRating }),
+      ...(filters.sortBy && { sortBy: filters.sortBy }),
+      ...(filters.sortBy && { sortOrder: filters.sortBy.includes("desc") ? "desc" : "asc" }),
+    };
+  };
+
+  const setPagination = (input: IPagination) => {
+    setCurrentPage(input.currentPage);
+    setTotalPages(input.totalPages);
+    setTotalItems(input.totalItems);
+    setPageSize(input.pageSize);
+  };  
+
   const handleOpenProducts = (businessId: string) => {
     navigate("/products");
   };
 
   const handleCategoryChange = (categoryId: string) => {
-    setSelectedCategory(categoryId);
+    updateFilter({ category: categoryId });
   };
 
   const clearFilters = () => {
@@ -92,7 +157,7 @@ export default function StorePage() {
             <input
               type="search"
               value={filters.search}
-              onChange={(event) => updateFilter({search: event.target.value})}
+              onChange={(event) => updateFilter({ search: event.target.value })}
               placeholder="Busca un negocio..."
               aria-label="Buscar negocios"
               className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
@@ -109,7 +174,7 @@ export default function StorePage() {
       <section className="min-w-0">
         <CategoryList
           categories={categories}
-          selectedCategory={selectedCategory}
+          selectedCategory={filters.category}
           handleCategoryChange={handleCategoryChange}
         />
       </section>
@@ -143,8 +208,8 @@ export default function StorePage() {
 
             <select
               id="business-rating-filter"
-              value={minRating}
-              onChange={(event) => setMinRating(event.target.value)}
+              value={filters.minRating}
+              onChange={(event) => updateFilter({ minRating: event.target.value })}
               className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
             >
               <option value="0">Todas las calificaciones</option>
@@ -162,10 +227,10 @@ export default function StorePage() {
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <h2 className="text-xl font-bold text-slate-900">
-                {selectedCategory
-                  ? selectedCategory !== "all"
+                {filters.category
+                  ? filters.category !== "all"
                     ? categories.find(
-                      (category) => category.name === selectedCategory,
+                      (category) => category.name === filters.category,
                     )?.name
                     : "Todos los negocios"
                   : "Todos los negocios"}
@@ -183,8 +248,8 @@ export default function StorePage() {
               <span className="shrink-0">Ordenar:</span>
 
               <select
-                value={sortBy}
-                onChange={(event) => setSortBy(event.target.value)}
+                value={filters.sortBy}
+                onChange={(event) => updateFilter({ sortBy: event.target.value })}
                 aria-label="Ordenar negocios"
                 className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-medium text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 sm:flex-none"
               >
@@ -321,6 +386,14 @@ export default function StorePage() {
           )}
         </div>
       </div>
+      <Pagination 
+        currentPage={currentPage} 
+        totalPages={totalPages}
+        totalItems={totalItems} 
+        pageSize={pageSize}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+      ></Pagination>      
     </section>
   );
 }
