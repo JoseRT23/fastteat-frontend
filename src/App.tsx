@@ -84,21 +84,6 @@ function App() {
     clearCart();
   };
 
-  const handleSelectBusiness = (businessId: string) => {
-    setSelectedBusinessId(businessId);
-  };
-
-  const handleUpdateOrderStatus = (
-    orderId: string,
-    status: Order["status"],
-  ) => {
-    setOrders((currentOrders) =>
-      currentOrders.map((order) =>
-        order.order_id === orderId ? { ...order, status } : order,
-      ),
-    );
-  };
-
   return (
     <Routes>
       {/* Página principal */}
@@ -217,22 +202,14 @@ function App() {
               <Route path="register" element={<CustomerRegisterPage />} />
 
               {/* Explorar productos */}
-              <Route
-                path="explore"
-                element={
-                  <CustomerExplorePage />
-                }
-              />
+              <Route path="explore" element={<CustomerExplorePage />} />
 
               {/* Lista de negocios */}
-              <Route
-                path="businesses"
-                element={<StorePage onSelectBusiness={handleSelectBusiness} />}
-              />
+              <Route path="businesses" element={<StorePage />} />
 
               {/* Productos */}
               <Route
-                path="products"
+                path="businesses/:business_id/products"
                 element={
                   <CustomerProductsPage
                     businessId={selectedBusinessId}

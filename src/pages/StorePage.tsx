@@ -132,7 +132,7 @@ export default function StorePage() {
   };  
 
   const handleOpenProducts = (businessId: string) => {
-    navigate("/products");
+    navigate(`/businesses/${businessId}/products`);
   };
 
   const handleCategoryChange = (categoryId: string) => {
