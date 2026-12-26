@@ -53,11 +53,11 @@ export function ProductCard({
         )}
 
         {/* Disponibilidad */}
-        <div className="absolute left-3 top-3">
+        {/* <div className="absolute left-3 top-3">
           <Badge variant={product.active ? "success" : "neutral"}>
             {product.active ? "Disponible" : "No disponible"}
           </Badge>
-        </div>
+        </div> */}
 
         {/* Calificación */}
         {typeof product.rating === "number" && (

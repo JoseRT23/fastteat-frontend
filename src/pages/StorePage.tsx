@@ -270,9 +270,9 @@ export default function StorePage() {
                 >
                   {/* Imagen y calificación */}
                   <div className="relative aspect-[16/8] shrink-0 overflow-hidden bg-slate-100">
-                    {business.image ? (
+                    {business.logo_url ? (
                       <img
-                        src={business.image}
+                        src={business.logo_url}
                         alt={`Imagen de ${business.name}`}
                         loading="lazy"
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"

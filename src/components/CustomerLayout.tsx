@@ -41,7 +41,7 @@ export function CustomerLayout({ children, cartCount, isAuthenticated }: Custome
                     to={item.to}
                     className={({ isActive }) =>
                       [
-                        'rounded-pill px-3 py-2 text-sm font-semibold transition-colors',
+                        'rounded-pill p-3 text-md font-semibold transition-colors md:text-sm md:p-2',
                         isActive ? 'bg-secondary-900 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200',
                       ].join(' ')
                     }
@@ -54,13 +54,13 @@ export function CustomerLayout({ children, cartCount, isAuthenticated }: Custome
                 <>
                   <NavLink
                     to="/login"
-                    className="rounded-pill px-3 py-2 text-sm font-semibold bg-neutral-100 text-neutral-700 transition-colors"
+                    className="rounded-pill p-3 text-md font-semibold bg-neutral-100 text-neutral-700 transition-color md:text-sm md:p-2s"
                   >
                     Iniciar sesión
                   </NavLink>
                   <NavLink
                     to="/register"
-                    className="rounded-pill bg-secondary-900 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-secondary-950"
+                    className="rounded-pill bg-secondary-900 p-3 text-md font-semibold text-white transition-colors hover:bg-secondary-95 md:text-sm md:p-20"
                   >
                     Crear cuenta
                   </NavLink>
@@ -75,7 +75,7 @@ export function CustomerLayout({ children, cartCount, isAuthenticated }: Custome
               onClick={() => setMenuOpen(false)}
               className={({ isActive }) =>
                 [
-                  'relative inline-flex items-center justify-center rounded-pill p-2.5 transition-colors',
+                  'relative inline-flex items-center justify-center rounded-pill p-3 transition-colors',
                   (isActive || cartCount > 0) ? 'bg-secondary-900 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200',
                 ].join(' ')
               }
@@ -127,7 +127,7 @@ export function CustomerLayout({ children, cartCount, isAuthenticated }: Custome
                   onClick={() => setMenuOpen(false)}
                   className={({ isActive }) =>
                     [
-                      'rounded-pill px-3 py-2 text-sm font-semibold transition-colors',
+                      'rounded-pill p-3 text-md font-semibold transition-colors md:text-sm md:p-2',
                       isActive ? 'bg-secondary-900 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200',
                     ].join(' ')
                   }
@@ -140,14 +140,14 @@ export function CustomerLayout({ children, cartCount, isAuthenticated }: Custome
                   <NavLink
                     to="/login"
                     onClick={() => setMenuOpen(false)}
-                    className="rounded-pill px-3 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-100"
+                    className="rounded-pill p-3 text-md font-semibold text-neutral-700 transition-colors hover:bg-neutral-10 md:text-sm md:p-20"
                   >
                     Iniciar sesión
                   </NavLink>
                   <NavLink
                     to="/register"
                     onClick={() => setMenuOpen(false)}
-                    className="rounded-pill bg-secondary-900 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-secondary-950"
+                    className="rounded-pill bg-secondary-900 p-3 text-md font-semibold text-white transition-colors hover:bg-secondary-95 md:text-sm md:p-20"
                   >
                     Crear cuenta
                   </NavLink>
