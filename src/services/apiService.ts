@@ -12,7 +12,7 @@ export interface ApiEnvelope<T> {
   data: T[]
   total: number
   page: number
-  limit: number
+  pageSize: number
   totalPages: number
 }
 
@@ -34,8 +34,8 @@ type ProductSortField = "name" | "price" | "rating";
 type SortDirection = "asc" | "desc";
 
 type GetExploreProductsParams = {
-  offset: number;
-  limit: number;
+  page: number;
+  pageSize: number;
   category?: string;
   name?: string;
   minPrice?: string;
@@ -47,8 +47,8 @@ type GetExploreProductsParams = {
 };
 
 type GetExploreBusinessesParams = {
-  offset: number;
-  limit: number;
+  page: number;
+  pageSize: number;
   category?: string;
   name?: string;
   rating?: string;
@@ -98,8 +98,8 @@ export const apiService = {
   async getExploreProducts(params?: GetExploreProductsParams) {
     if (!params) {
       params = {
-        offset: 0,
-        limit: 10,
+        page: 1,
+        pageSize: 20,
       }
     }
     const urlParams = new URLSearchParams(params as any).toString();
@@ -121,24 +121,28 @@ export const apiService = {
   },
 
   async getOrders(params?: {
-  page?: number;
-  pageSize?: number;
-  status?: Order["status"];
-  sort?: "asc" | "desc";
-}) {
-  const query = new URLSearchParams();
+    page?: number;
+    pageSize?: number;
+    status?: Order["status"];
+    sort?: "asc" | "desc";
+  }) {
+    const query = new URLSearchParams();
 
-  if (params?.page) query.set("page", String(params.page));
-  if (params?.pageSize) query.set("pageSize", String(params.pageSize));
-  if (params?.status) query.set("status", params.status);
-  if (params?.sort) query.set("sort", params.sort);
+    if (params?.page) query.set("page", String(params.page));
+    if (params?.pageSize) query.set("pageSize", String(params.pageSize));
+    if (params?.status) query.set("status", params.status);
+    if (params?.sort) query.set("sort", params.sort);
 
-  const queryString = query.toString();
+    const queryString = query.toString();
 
-  return apiRequest<ApiEnvelope<Order>>(
-    `/orders${queryString ? `?${queryString}` : ""}`
-  );
-},
+    return apiRequest<ApiEnvelope<Order>>(
+      `/orders${queryString ? `?${queryString}` : ""}`
+    );
+  },
+
+  async getOrdersByUser() {
+    return apiRequest<Order[]>('/orders/user')
+  },
 
   async getMyOrders() {
     return apiRequest<Order[]>('/orders/user')
@@ -181,7 +185,7 @@ export const apiService = {
   },
 
   async getExploreBusinesses(params?: GetExploreBusinessesParams) {
-    const query = params ?? { offset: 0, limit: 10 }
+    const query = params ?? { page: 1, pageSize: 20 }
     const urlParams = new URLSearchParams(query as any).toString()
     return apiRequest<ApiEnvelope<Business>>('/business/explore?' + urlParams)
   },

@@ -37,6 +37,7 @@ function App() {
     cart,
     addToCart,
     removeFromCart,
+    updateCartQuantity,
     clearCart,
     cartCount,
     loginError,
@@ -73,25 +74,14 @@ function App() {
     removeFromCart(productId);
   };
 
+  const handleUpdateCartQuantity = (productId: string, quantity: number) => {
+    updateCartQuantity(productId, quantity);
+  };
+
   const handlePlaceOrder = () => {
     if (cart.length === 0) return;
 
     clearCart();
-  };
-
-  const handleSelectBusiness = (businessId: string) => {
-    setSelectedBusinessId(businessId);
-  };
-
-  const handleUpdateOrderStatus = (
-    orderId: string,
-    status: Order["status"],
-  ) => {
-    setOrders((currentOrders) =>
-      currentOrders.map((order) =>
-        order.order_id === orderId ? { ...order, status } : order,
-      ),
-    );
   };
 
   return (
@@ -212,26 +202,14 @@ function App() {
               <Route path="register" element={<CustomerRegisterPage />} />
 
               {/* Explorar productos */}
-              <Route
-                path="explore"
-                element={
-                  <CustomerExplorePage
-                    onSelectProduct={(productId) => {
-                      console.log("Producto seleccionado:", productId);
-                    }}
-                  />
-                }
-              />
+              <Route path="explore" element={<CustomerExplorePage />} />
 
               {/* Lista de negocios */}
-              <Route
-                path="businesses"
-                element={<StorePage onSelectBusiness={handleSelectBusiness} />}
-              />
+              <Route path="businesses" element={<StorePage />} />
 
               {/* Productos */}
               <Route
-                path="products"
+                path="businesses/:business_id/products"
                 element={
                   <CustomerProductsPage
                     businessId={selectedBusinessId}
@@ -251,6 +229,7 @@ function App() {
                   <CustomerCheckoutPage
                     cart={cart}
                     onRemoveFromCart={handleRemoveFromCart}
+                    onUpdateQuantity={handleUpdateCartQuantity}
                     onPlaceOrder={handlePlaceOrder}
                   />
                 }
@@ -259,7 +238,10 @@ function App() {
               {/* Mis pedidos */}
               <Route
                 path="my-orders"
-                element={<CustomerOrdersPage orders={orders} />}
+                element={isAuthenticated ? 
+                  <CustomerOrdersPage  /> : 
+                  <Navigate to="/explore" replace />
+                }
               />
 
               {/* Ruta por defecto del cliente */}

@@ -16,6 +16,7 @@ interface AppContextValue {
   cart: CartItem[]
   addToCart: (product: Product) => void
   removeFromCart: (productId: string) => void
+  updateCartQuantity: (productId: string, quantity: number) => void
   clearCart: () => void
   cartCount: number
   loginError: string | null
@@ -143,6 +144,18 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     setCart((prev) => prev.filter((item) => item.product_id !== productId))
   }
 
+  const updateCartQuantity = (productId: string, quantity: number) => {
+    if (quantity <= 0) {
+      return;
+    }
+    
+    setCart((prev) => {
+      return prev.map((item) =>
+        item.product_id === productId ? { ...item, quantity } : item
+      )
+    })
+  }
+
   const clearCart = () => {
     setCart([])
   }
@@ -158,6 +171,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     cart,
     addToCart,
     removeFromCart,
+    updateCartQuantity,
     clearCart,
     cartCount,
     loginError,

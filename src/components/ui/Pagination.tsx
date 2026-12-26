@@ -33,7 +33,7 @@ export function Pagination({
   if (totalItems === 0) return null;
 
   return (
-    <div className="flex shrink-0 flex-col gap-2 rounded-xl bg-white px-4 py-2.5 shadow-sm shadow-slate-200/60 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex shrink-0 flex-col gap-2 rounded-xl bg-white px-4 mb-6 py-2.5 shadow-sm shadow-slate-200/60 sm:flex-row sm:items-center sm:justify-between">
 
       <p className="text-xs text-slate-500">
         Mostrando{" "}
@@ -44,7 +44,7 @@ export function Pagination({
         <span className="font-semibold text-slate-700">
           {totalItems}
         </span>{" "}
-        pedidos
+        resultados
       </p>
 
       <div className="flex items-center justify-center gap-1.5">
