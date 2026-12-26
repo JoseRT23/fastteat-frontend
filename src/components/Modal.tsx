@@ -17,7 +17,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
       role="presentation"
     >
       <div
-        className="w-full max-w-lg rounded-lg bg-white p-6 shadow-lg"
+        className="max-h-[calc(100vh-3rem)] w-full max-w-lg overflow-y-auto rounded-lg bg-white p-6 shadow-lg"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"

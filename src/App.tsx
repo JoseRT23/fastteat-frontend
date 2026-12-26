@@ -36,7 +36,6 @@ function App() {
     cart,
     removeFromCart,
     updateCartQuantity,
-    clearCart,
     cartCount,
     loginError,
     isLoginLoading,
@@ -66,12 +65,6 @@ function App() {
 
   const handleUpdateCartQuantity = (productId: string, quantity: number) => {
     updateCartQuantity(productId, quantity);
-  };
-
-  const handlePlaceOrder = () => {
-    if (cart.length === 0) return;
-
-    clearCart();
   };
 
   return (
@@ -211,7 +204,6 @@ function App() {
                     cart={cart}
                     onRemoveFromCart={handleRemoveFromCart}
                     onUpdateQuantity={handleUpdateCartQuantity}
-                    onPlaceOrder={handlePlaceOrder}
                   />
                 }
               />
