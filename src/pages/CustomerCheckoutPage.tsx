@@ -2,6 +2,11 @@ import type { Product } from "../types";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Button } from "../components/ui";
 import { MotionIcon } from 'motion-icons-react';
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Modal } from "../components/Modal";
+import { apiService } from "../services/apiService";
+import { useAppContext } from "../context/AppContext";
 
 interface CartItem extends Product {
   quantity: number;
@@ -11,7 +16,6 @@ interface CustomerCheckoutPageProps {
   cart: CartItem[];
   onRemoveFromCart: (productId: string) => void;
   onUpdateQuantity: (productId: string, quantity: number) => void;
-  onPlaceOrder: () => void;
 }
 
 const productPrices: Record<string, number> = {
@@ -36,8 +40,15 @@ export function CustomerCheckoutPage({
   cart,
   onRemoveFromCart,
   onUpdateQuantity,
-  onPlaceOrder,
 }: CustomerCheckoutPageProps) {
+  const navigate = useNavigate();
+  const { clearCart } = useAppContext();
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
+  const [isCreatingOrder, setIsCreatingOrder] = useState(false);
+  const [orderCreated, setOrderCreated] = useState(false);
+  const [orderError, setOrderError] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("cash-on-delivery");
+
   const getProductPrice = (product: Product) => {
     return productPrices[product.product_id!] ?? product.current_price;
   };
@@ -46,6 +57,77 @@ export function CustomerCheckoutPage({
     (sum, item) => sum + getProductPrice(item) * item.quantity,
     0,
   );
+  const deliveryFee = 0;
+  const finalTotal = total + deliveryFee;
+
+  useEffect(() => {
+    if (orderCreated) {
+      const redirectTimeout = window.setTimeout(() => {
+        navigate("/my-orders", { replace: true });
+      }, 5000);
+
+      return () => window.clearTimeout(redirectTimeout);
+    }
+  }, [navigate, orderCreated]);
+
+  const openConfirmation = () => {
+    setOrderError("");
+    setOrderCreated(false);
+    setIsConfirmationOpen(true);
+  };
+
+  const closeConfirmation = () => {
+    if (isCreatingOrder) return;
+    setIsConfirmationOpen(false);
+    setOrderError("");
+  };
+
+  const handleCreateOrder = async () => {
+    if (cart.length === 0) {
+      setOrderError("Tu carrito esta vacio.");
+      return;
+    }
+
+    const businessIds = [
+      ...new Set(
+        cart
+          .map((item) => item.business_id)
+          .filter((businessId): businessId is string => Boolean(businessId)),
+      ),
+    ];
+
+    if (
+      cart.some((item) => !item.product_id || !item.business_id) ||
+      businessIds.length !== 1
+    ) {
+      setOrderError("Los productos deben pertenecer al mismo negocio.");
+      return;
+    }
+
+    setIsCreatingOrder(true);
+    setOrderError("");
+
+    try {
+      await apiService.createOrder({
+        businessId: businessIds[0],
+        items: cart.map((item) => ({
+          productId: item.product_id!,
+          quantity: item.quantity,
+        })),
+      });
+
+      setOrderCreated(true);
+      clearCart();
+    } catch (error) {
+      setOrderError(
+        error instanceof Error
+          ? error.message
+          : "No pudimos crear el pedido. Intenta nuevamente.",
+      );
+    } finally {
+      setIsCreatingOrder(false);
+    }
+  };
 
   return (
     <section className="w-full min-w-0 space-y-6 pt-8">
@@ -168,8 +250,8 @@ export function CustomerCheckoutPage({
 
             <button
               type="button"
-              onClick={onPlaceOrder}
               disabled={cart.length === 0}
+              onClick={openConfirmation}
               className="w-full cursor-pointer rounded-xl bg-white px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Confirmar pedido
@@ -177,6 +259,131 @@ export function CustomerCheckoutPage({
           </div>
         )}
       </div>
+
+      <Modal
+        open={isConfirmationOpen}
+        title={orderCreated ? "Pedido creado" : "Confirma tu pedido"}
+        onClose={closeConfirmation}
+      >
+        {orderCreated ? (
+          <div className="flex flex-col items-center py-6 text-center" role="status" aria-live="polite">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+              <MotionIcon name="LucideCircleCheck" size={32} />
+            </div>
+            <h3 className="mt-4 text-lg font-bold text-slate-900">
+              Tu pedido fue creado correctamente
+            </h3>
+            <p className="mt-1 text-sm text-slate-500">
+              Te estamos llevando a tus pedidos...
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
+              {cart.map((item) => {
+                const price = getProductPrice(item);
+                return (
+                  <div
+                    key={item.product_id}
+                    className="flex items-center justify-between gap-4 rounded-xl bg-slate-50 px-3 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900">
+                        {item.name}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {item.quantity} {item.quantity === 1 ? "unidad" : "unidades"} × {formatPrice(price)}
+                      </p>
+                    </div>
+                    <strong className="shrink-0 text-sm text-slate-900">
+                      {formatPrice(price * item.quantity)}
+                    </strong>
+                  </div>
+                );
+              })}
+            </div>
+
+            <fieldset>
+              <legend className="mb-2 text-sm font-bold text-slate-900">
+                Medio de pago
+              </legend>
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-900 bg-slate-50 px-4 py-3">
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="cash-on-delivery"
+                  checked={paymentMethod === "cash-on-delivery"}
+                  onChange={(event) => setPaymentMethod(event.target.value)}
+                  className="h-4 w-4 accent-slate-900"
+                />
+                <div>
+                  <span className="block text-sm font-semibold text-slate-900">
+                    Contra entrega
+                  </span>
+                  <span className="text-xs text-slate-500">
+                    Paga cuando recibas tu pedido
+                  </span>
+                </div>
+              </label>
+            </fieldset>
+
+            <div className="space-y-2 border-t border-slate-200 pt-4 text-sm">
+              <div className="flex justify-between text-slate-600">
+                <span>Subtotal</span>
+                <strong className="font-semibold text-slate-900">
+                  {formatPrice(total)}
+                </strong>
+              </div>
+              <div className="flex justify-between text-slate-600">
+                <span>Domicilio</span>
+                <strong className="font-semibold text-slate-900">
+                  {deliveryFee === 0 ? "Gratis" : formatPrice(deliveryFee)}
+                </strong>
+              </div>
+              <div className="flex justify-between border-t border-slate-100 pt-3 text-base font-bold text-slate-900">
+                <span>Total</span>
+                <strong>{formatPrice(finalTotal)}</strong>
+              </div>
+            </div>
+
+            {orderError && (
+              <div
+                role="alert"
+                className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+              >
+                {orderError}
+              </div>
+            )}
+
+            <div className="flex gap-3">
+              <Button
+                type="button"
+                variant="secondary"
+                className="flex-1"
+                onClick={closeConfirmation}
+                disabled={isCreatingOrder}
+              >
+                Volver
+              </Button>
+              <Button
+                type="button"
+                className="flex-1"
+                onClick={handleCreateOrder}
+                disabled={isCreatingOrder}
+              >
+                {isCreatingOrder ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    Creando pedido...
+                  </>
+                ) : (
+                  "Confirmar y crear pedido"
+                )}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </section>
   );
 }

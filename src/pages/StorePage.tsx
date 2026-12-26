@@ -320,26 +320,6 @@ export default function StorePage() {
                       </h3>
                     </div>
 
-                    {/* Dirección */}
-                    {business.address && (
-                      <p className="mt-1 flex items-start gap-2 break-words text-sm leading-5 text-slate-500">
-                        <span className="mt-0.5 shrink-0">
-                          <MotionIcon name="LucideMapPin" />
-                        </span>
-                        <span className="min-w-0">{business.address}</span>
-                      </p>
-                    )}
-
-                    {/* Teléfono */}
-                    {business.mobile && (
-                      <p className="mt-0.5 flex items-start gap-2 break-words text-sm leading-5 text-slate-500">
-                        <span className="mt-0.5 shrink-0">
-                          <MotionIcon name="LucidePhone" />
-                        </span>
-                        <span className="min-w-0">{business.mobile}</span>
-                      </p>
-                    )}
-
                     {/* Calificación no disponible */}
                     {typeof business.rating !== "number" && (
                       <p className="mt-3 text-xs text-slate-500">
