@@ -37,6 +37,7 @@ type GetExploreProductsParams = {
   page: number;
   pageSize: number;
   category?: string;
+  business?: string;
   name?: string;
   minPrice?: string;
   maxPrice?: string;
@@ -50,6 +51,7 @@ type GetExploreBusinessesParams = {
   page: number;
   pageSize: number;
   category?: string;
+  businessId?: string;
   name?: string;
   rating?: string;
   sortBy?: "name" | "rating";

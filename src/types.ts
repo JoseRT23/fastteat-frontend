@@ -58,6 +58,8 @@ export interface Business {
   business_id: string
   name: string
   address?: string | null
+  logo_url?: string | null
+  banner_url?: string | null
   menu_url?: string | null
   mobile?: string
   email?: string

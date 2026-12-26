@@ -6,7 +6,6 @@ import { Layout } from "./components/Layout";
 import { useAppContext } from "./context/AppContext";
 
 import {
-  mockBusinessCatalog,
   mockOrders,
   mockUsers,
 } from "./data/mockData";
@@ -25,7 +24,7 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { UsersPage } from "./pages/UsersPage";
 import StorePage from "./pages/StorePage";
 
-import type { Order, Product } from "./types";
+import type { Order } from "./types";
 
 function App() {
   const {
@@ -35,7 +34,6 @@ function App() {
     businessLogin,
     logout,
     cart,
-    addToCart,
     removeFromCart,
     updateCartQuantity,
     clearCart,
@@ -44,11 +42,7 @@ function App() {
     isLoginLoading,
   } = useAppContext();
 
-  const [selectedBusinessId, setSelectedBusinessId] = useState<string | null>(
-    "biz-1",
-  );
-
-  const [orders, setOrders] = useState<Order[]>(mockOrders);
+  const [orders] = useState<Order[]>(mockOrders);
 
   const handleLogin = async (email: string, password: string) => {
     return login(email, password);
@@ -64,10 +58,6 @@ function App() {
 
   const handleLogout = () => {
     logout();
-  };
-
-  const handleAddToCart = (product: Product) => {
-    addToCart(product);
   };
 
   const handleRemoveFromCart = (productId: string) => {
@@ -210,16 +200,7 @@ function App() {
               {/* Productos */}
               <Route
                 path="businesses/:business_id/products"
-                element={
-                  <CustomerProductsPage
-                    businessId={selectedBusinessId}
-                    products={
-                      mockBusinessCatalog[selectedBusinessId ?? "biz-1"] ??
-                      []
-                    }
-                    onAddToCart={handleAddToCart}
-                  />
-                }
+                element={<CustomerProductsPage />}
               />
 
               {/* Checkout */}
