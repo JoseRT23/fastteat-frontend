@@ -48,6 +48,13 @@ export function CustomerCheckoutPage({
   const [orderCreated, setOrderCreated] = useState(false);
   const [orderError, setOrderError] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash-on-delivery");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [deliveryNeighborhood, setDeliveryNeighborhood] = useState("");
+  const [deliveryDescription, setDeliveryDescription] = useState("");
+  const [deliveryErrors, setDeliveryErrors] = useState<{
+    address?: string;
+    neighborhood?: string;
+  }>({});
 
   const getProductPrice = (product: Product) => {
     return productPrices[product.product_id!] ?? product.current_price;
@@ -72,6 +79,7 @@ export function CustomerCheckoutPage({
 
   const openConfirmation = () => {
     setOrderError("");
+    setDeliveryErrors({});
     setOrderCreated(false);
     setIsConfirmationOpen(true);
   };
@@ -83,6 +91,28 @@ export function CustomerCheckoutPage({
   };
 
   const handleCreateOrder = async () => {
+    const nextDeliveryErrors: {
+      address?: string;
+      neighborhood?: string;
+    } = {};
+
+    if (!deliveryAddress.trim()) {
+      nextDeliveryErrors.address = "Ingresa la dirección de entrega.";
+    }
+
+    if (!deliveryNeighborhood.trim()) {
+      nextDeliveryErrors.neighborhood = "Ingresa el barrio de entrega.";
+    }
+
+    setDeliveryErrors(nextDeliveryErrors);
+
+    if (
+      nextDeliveryErrors.address ||
+      nextDeliveryErrors.neighborhood
+    ) {
+      return;
+    }
+
     if (cart.length === 0) {
       setOrderError("Tu carrito esta vacio.");
       return;
@@ -302,6 +332,133 @@ export function CustomerCheckoutPage({
                 );
               })}
             </div>
+
+            <fieldset>
+              <legend className="mb-3 text-sm font-bold text-slate-900">
+                Datos de entrega
+              </legend>
+
+              <div className="grid gap-3">
+                <div>
+                  <label
+                    htmlFor="delivery-address"
+                    className="mb-1.5 block text-sm font-semibold text-slate-700"
+                  >
+                    Dirección <span className="text-red-600">*</span>
+                  </label>
+                  <input
+                    id="delivery-address"
+                    type="text"
+                    value={deliveryAddress}
+                    onChange={(event) => {
+                      setDeliveryAddress(event.target.value);
+                      if (event.target.value.trim()) {
+                        setDeliveryErrors((current) => ({
+                          ...current,
+                          address: undefined,
+                        }));
+                      }
+                    }}
+                    onBlur={() => {
+                      if (!deliveryAddress.trim()) {
+                        setDeliveryErrors((current) => ({
+                          ...current,
+                          address: "Ingresa la dirección de entrega.",
+                        }));
+                      }
+                    }}
+                    aria-invalid={Boolean(deliveryErrors.address)}
+                    aria-describedby={
+                      deliveryErrors.address ? "delivery-address-error" : undefined
+                    }
+                    placeholder="Ej: Calle 45 # 20-15, apartamento 302"
+                    className={`w-full rounded-xl border bg-white px-3 py-3 text-sm text-slate-900 outline-none transition focus:ring-2 ${
+                      deliveryErrors.address
+                        ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                        : "border-slate-200 focus:border-slate-500 focus:ring-slate-200"
+                    }`}
+                  />
+                  {deliveryErrors.address && (
+                    <p
+                      id="delivery-address-error"
+                      className="mt-1.5 text-xs font-medium text-red-600"
+                      role="alert"
+                    >
+                      {deliveryErrors.address}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="delivery-neighborhood"
+                    className="mb-1.5 block text-sm font-semibold text-slate-700"
+                  >
+                    Barrio <span className="text-red-600">*</span>
+                  </label>
+                  <input
+                    id="delivery-neighborhood"
+                    type="text"
+                    value={deliveryNeighborhood}
+                    onChange={(event) => {
+                      setDeliveryNeighborhood(event.target.value);
+                      if (event.target.value.trim()) {
+                        setDeliveryErrors((current) => ({
+                          ...current,
+                          neighborhood: undefined,
+                        }));
+                      }
+                    }}
+                    onBlur={() => {
+                      if (!deliveryNeighborhood.trim()) {
+                        setDeliveryErrors((current) => ({
+                          ...current,
+                          neighborhood: "Ingresa el barrio de entrega.",
+                        }));
+                      }
+                    }}
+                    aria-invalid={Boolean(deliveryErrors.neighborhood)}
+                    aria-describedby={
+                      deliveryErrors.neighborhood
+                        ? "delivery-neighborhood-error"
+                        : undefined
+                    }
+                    placeholder="Ej: La Castellana"
+                    className={`w-full rounded-xl border bg-white px-3 py-3 text-sm text-slate-900 outline-none transition focus:ring-2 ${
+                      deliveryErrors.neighborhood
+                        ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                        : "border-slate-200 focus:border-slate-500 focus:ring-slate-200"
+                    }`}
+                  />
+                  {deliveryErrors.neighborhood && (
+                    <p
+                      id="delivery-neighborhood-error"
+                      className="mt-1.5 text-xs font-medium text-red-600"
+                      role="alert"
+                    >
+                      {deliveryErrors.neighborhood}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="delivery-description"
+                    className="mb-1.5 block text-sm font-semibold text-slate-700"
+                  >
+                    Referencia o descripción <span className="font-normal text-slate-400">(opcional)</span>
+                  </label>
+                  <textarea
+                    id="delivery-description"
+                    value={deliveryDescription}
+                    onChange={(event) => setDeliveryDescription(event.target.value)}
+                    rows={3}
+                    placeholder="Ej: Casa de rejas negras, timbre al lado de la porteria"
+                    className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                  />
+                </div>
+              </div>
+            </fieldset>
 
             <fieldset>
               <legend className="mb-2 text-sm font-bold text-slate-900">
