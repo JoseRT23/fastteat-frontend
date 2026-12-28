@@ -100,7 +100,7 @@ export const RegisterPage = () => {
           longitude: location[1].toString(),
         },
       })
-      navigate('/business/login')
+      navigate(`/business/login?onboarding=1&email=${encodeURIComponent(userForm.email)}`)
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'No se pudo registrar el negocio.')
     } finally {

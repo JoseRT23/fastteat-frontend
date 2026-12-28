@@ -200,9 +200,38 @@ export const apiService = {
     user: { email: string; name?: string; phone?: string; password?: string }
     business: { name: string; email: string; mobile: string; address?: string; latitude?: string; longitude?: string }
   }) {
-    return apiRequest<{ business: Business; user_id: string }>('/business/register', {
+    return apiRequest<{ business: string }>('/business/register', {
       method: 'POST',
       body: JSON.stringify(payload),
+    })
+  },
+
+  async getBusinessById(businessId: string) {
+    return apiRequest<Business>(`/business/${businessId}`)
+  },
+
+  async uploadBusinessImage(businessId: string, kind: 'logo' | 'banner', file: File) {
+    const formData = new FormData()
+    formData.append('image', file)
+    return apiRequest<{ kind: string; url: string }>(`/business/${businessId}/images/${kind}`, {
+      method: 'POST',
+      body: formData,
+    })
+  },
+
+  async uploadMenuPage(businessId: string, page: number, file: File) {
+    const formData = new FormData()
+    formData.append('image', file)
+    return apiRequest<{ kind: string; page: number; url: string }>(`/business/${businessId}/images/menu/${page}`, {
+      method: 'POST',
+      body: formData,
+    })
+  },
+
+  async deleteBusinessImage(businessId: string, kind: 'logo' | 'banner' | 'menu', page?: number) {
+    const suffix = kind === 'menu' && page ? `/menu/${page}` : `/${kind}`
+    return apiRequest<{ kind: string }>(`/business/${businessId}/images${suffix}`, {
+      method: 'DELETE',
     })
   },
 

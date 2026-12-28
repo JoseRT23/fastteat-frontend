@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { CustomerLayout } from "./components/CustomerLayout";
 import { Layout } from "./components/Layout";
@@ -21,12 +21,18 @@ import { LoginPage } from "./pages/LoginPage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { ProductsPage } from "./pages/ProductsPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { BusinessBrandingPage } from "./pages/BusinessBrandingPage";
 import { UsersPage } from "./pages/UsersPage";
 import StorePage from "./pages/StorePage";
 
 import type { Order } from "./types";
 
 function App() {
+  const location = useLocation();
+
+  const isOnboarding =
+    new URLSearchParams(location.search).get("onboarding") === "1";
+
   const {
     isAuthenticated,
     currentUser,
@@ -82,7 +88,14 @@ function App() {
               path="login"
               element={
                 isAuthenticated && currentUser?.business_id ? (
-                  <Navigate to="/business/dashboard" replace />
+                  <Navigate
+                    to={
+                      isOnboarding
+                        ? "/business/branding"
+                        : "/business/dashboard"
+                    }
+                    replace
+                  />
                 ) : (
                   <LoginPage
                     onLogin={handleBusinessLogin}
@@ -145,6 +158,10 @@ function App() {
                         element={<UsersPage />}
                       />
 
+                      <Route
+                        path="branding"
+                        element={<BusinessBrandingPage businessId={currentUser?.business_id ?? ''} />}
+                      />
 
                       {/* Ruta por defecto del negocio */}
                       <Route

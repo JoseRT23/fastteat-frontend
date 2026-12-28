@@ -321,11 +321,11 @@ export default function StorePage() {
                     </div>
 
                     {/* Calificación no disponible */}
-                    {typeof business.rating !== "number" && (
+                    {/* {typeof business.rating !== "number" && (
                       <p className="mt-3 text-xs text-slate-500">
                         Sin calificación
                       </p>
-                    )}
+                    )} */}
 
                     {/* Botón con espacio adicional */}
                     <button

@@ -140,7 +140,7 @@ export function CustomerProductsPage() {
                 </div>
               )}
 
-              {typeof business.rating === "number" ? (
+              {typeof business.rating === "number" && (
                 <div className="flex flex-col items-center">
                   <div className="flex gap-1 text-sm text-slate-500">
                     <p>Calificación</p>
@@ -148,8 +148,6 @@ export function CustomerProductsPage() {
                   </div>
                   <span className="text-sm font-bold text-slate-800">{business.rating.toFixed(1)}</span>
                 </div>
-              ) : (
-                <p className="mt-3 text-xs font-bold text-slate-800">Sin calificacion</p>
               )}
             </div>
           </div>
@@ -213,11 +211,11 @@ export function CustomerProductsPage() {
           </div>
 
           <h3 className="mt-4 text-lg font-bold text-slate-900">
-            No encontramos productos
+            El negocio aún no tiene productos disponibles
           </h3>
 
           <p className="mt-1 text-sm text-slate-500">
-            Prueba con otro nombre o revisa los productos disponibles.
+            Recarga la página o regresa en otro momento.
           </p>
         </div>
       )}

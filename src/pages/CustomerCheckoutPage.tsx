@@ -42,7 +42,7 @@ export function CustomerCheckoutPage({
   onUpdateQuantity,
 }: CustomerCheckoutPageProps) {
   const navigate = useNavigate();
-  const { clearCart } = useAppContext();
+  const { currentUser, clearCart } = useAppContext();
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
   const [orderCreated, setOrderCreated] = useState(false);
@@ -278,14 +278,24 @@ export function CustomerCheckoutPage({
               </div>
             </div>
 
-            <button
-              type="button"
-              disabled={cart.length === 0}
-              onClick={openConfirmation}
-              className="w-full cursor-pointer rounded-xl bg-white px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Confirmar pedido
-            </button>
+            {currentUser ? (
+              <button
+                type="button"
+                disabled={cart.length === 0}
+                onClick={openConfirmation}
+                className="w-full cursor-pointer rounded-xl bg-white px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Confirmar pedido
+              </button>) : (
+              <button
+                type="button"
+                onClick={() => navigate("/login", { replace: true })}
+                className="w-full cursor-pointer rounded-xl bg-white px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Inicia sesión para realizar pedidos
+              </button>
+            )}
+
           </div>
         )}
       </div>
