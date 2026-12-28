@@ -54,13 +54,13 @@ export function CustomerLayout({ children, cartCount, isAuthenticated }: Custome
                 <>
                   <NavLink
                     to="/login"
-                    className="rounded-pill p-3 text-md font-semibold bg-neutral-100 text-neutral-700 transition-color md:text-sm md:p-2s"
+                    className="rounded-pill p-3 text-md font-semibold bg-neutral-100 text-neutral-700 transition-color md:text-sm md:p-2"
                   >
                     Iniciar sesión
                   </NavLink>
                   <NavLink
                     to="/register"
-                    className="rounded-pill bg-secondary-900 p-3 text-md font-semibold text-white transition-colors hover:bg-secondary-95 md:text-sm md:p-20"
+                    className="rounded-pill bg-secondary-900 p-3 text-md font-semibold text-white transition-colors hover:bg-secondary-95 md:text-sm md:p-2"
                   >
                     Crear cuenta
                   </NavLink>
@@ -140,14 +140,14 @@ export function CustomerLayout({ children, cartCount, isAuthenticated }: Custome
                   <NavLink
                     to="/login"
                     onClick={() => setMenuOpen(false)}
-                    className="rounded-pill p-3 text-md font-semibold text-neutral-700 transition-colors hover:bg-neutral-10 md:text-sm md:p-20"
+                    className="rounded-pill p-3 text-md font-semibold text-neutral-700 transition-colors hover:bg-neutral-10 md:text-sm md:p-2"
                   >
                     Iniciar sesión
                   </NavLink>
                   <NavLink
                     to="/register"
                     onClick={() => setMenuOpen(false)}
-                    className="rounded-pill bg-secondary-900 p-3 text-md font-semibold text-white transition-colors hover:bg-secondary-95 md:text-sm md:p-20"
+                    className="rounded-pill bg-secondary-900 p-3 text-md font-semibold text-white transition-colors hover:bg-secondary-95 md:text-sm md:p-2"
                   >
                     Crear cuenta
                   </NavLink>

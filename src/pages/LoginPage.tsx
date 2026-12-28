@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, FormField } from '../components/ui'
 import type { LoginResponse } from '../services/apiService'
 
@@ -9,22 +10,30 @@ interface LoginPageProps {
 }
 
 export function LoginPage({ onLogin, loginError , isLoginLoading }: LoginPageProps) {
-  const [email, setEmail] = useState('')
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const [email, setEmail] = useState(searchParams.get('email') ?? '')
   const [password, setPassword] = useState('')
   const [businesses, setBusinesses] = useState<NonNullable<LoginResponse['businesses']>>([])
   const [selectedBusinessId, setSelectedBusinessId] = useState('')
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const result = await onLogin(email, password, businesses.length ? selectedBusinessId : undefined)
-
-    if (result?.multipleBusinesses) {
-      const options = result.businesses ?? []
-      setBusinesses(options)
-      setSelectedBusinessId(options[0]?.business_id ?? '')
-    } else if (result?.token) {
-      setBusinesses([])
-      setSelectedBusinessId('')
+    try {
+      const result = await onLogin(email, password, businesses.length ? selectedBusinessId : undefined)
+      if (result?.multipleBusinesses) {
+        const options = result.businesses ?? []
+        setBusinesses(options)
+        setSelectedBusinessId(options[0]?.business_id ?? '')
+      } else if (result?.token) {
+        setBusinesses([])
+        setSelectedBusinessId('')
+        if (searchParams.get('onboarding') === '1') {
+          navigate('/business/branding', { replace: true })
+        }
+      }      
+    } catch (error) {
+      console.log(error)
     }
   }
 
